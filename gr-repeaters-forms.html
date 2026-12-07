@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Αναφορά / Ενημέρωση Επαναλήπτη — SvZone.eu</title>
+  <style>
+    :root {
+      --svz-bg: #0f172a;
+      --svz-card: #1e293b;
+      --svz-border: #334155;
+      --svz-accent: #f97316;
+      --svz-accent-hover: #ea580c;
+      --svz-text: #f8fafc;
+      --svz-muted: #94a3b8;
+      --svz-ok: #22c55e;
+      --svz-err: #ef4444;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      width: 100%;
+      background: var(--svz-bg);
+      color: var(--svz-text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .svz-page {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: clamp(12px, 3vw, 28px);
+    }
+
+    .svz-wrap {
+      width: 100%;
+      max-width: 960px;
+      background: var(--svz-card);
+      border: 1px solid var(--svz-border);
+      border-radius: 14px;
+      padding: clamp(16px, 3vw, 28px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .svz-title {
+      margin: 0 0 8px;
+      color: var(--svz-accent);
+      font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .svz-sub {
+      margin: 0 0 20px;
+      color: var(--svz-muted);
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    .svz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .svz-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 540px) {
+      .svz-page {
+        padding: 0;
+      }
+      .svz-wrap {
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        min-height: 100vh;
+        padding: 16px 14px 24px;
+      }
+      .svz-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      input.svz-input,
+      select.svz-select,
+      textarea.svz-textarea {
+        font-size: 16px;
+      }
+    }
+
+    .svz-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .svz-full {
+      grid-column: 1 / -1;
+    }
+
+    label.svz-label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    input.svz-input,
+    select.svz-select,
+    textarea.svz-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--svz-border);
+      background: var(--svz-bg);
+      color: var(--svz-text);
+      font-size: 0.95rem;
+      font-family: inherit;
+      line-height: 1.35;
+      transition: border-color 0.15s ease;
+    }
+
+    input.svz-input:focus,
+    select.svz-select:focus,
+    textarea.svz-textarea:focus {
+      outline: none;
+      border-color: var(--svz-accent);
+    }
+
+    textarea.svz-textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .svz-actions {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button.svz-btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      transition: background-color 0.2s ease, opacity 0.2s ease;
+      line-height: 1.25;
+    }
+
+    button.svz-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .svz-btn-primary {
+      flex: 1 1 260px;
+      background: var(--svz-accent);
+      color: #ffffff;
+    }
+
+    .svz-btn-primary:hover:not(:disabled) {
+      background: var(--svz-accent-hover);
+    }
+
+    .svz-btn-secondary {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    .svz-btn-secondary:hover:not(:disabled) {
+      background: #475569;
+    }
+
+    .svz-status {
+      display: none;
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 10px;
+      background: var(--svz-bg);
+      border: 1px solid var(--svz-ok);
+    }
+
+    .svz-status.svz-error {
+      border-color: var(--svz-err);
+    }
+
+    .svz-status h3 {
+      margin: 0 0 6px;
+      color: var(--svz-ok);
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .svz-status.svz-error h3 {
+      color: var(--svz-err);
+    }
+
+    .svz-status p {
+      margin: 0 0 12px;
+      color: #cbd5e1;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <main class="svz-page">
+    <div class="svz-wrap">
+      <h1 class="svz-title">📡 Αναφορά / Ενημέρωση Επαναλήπτη — SvZone.eu</h1>
+      <p class="svz-sub">
+        Συμπληρώστε τα στοιχεία του επαναλήπτη ή Simplex Link. Με το πάτημα του κουμπιού
+        <strong>Αποστολή</strong>, η φόρμα ετοιμάζει το αρχείο <strong>.json</strong> και το στέλνει
+        στο email του SvZone.eu.
+      </p>
+
+      <!-- Κρυφή φόρμα υποβολής POST με επιστροφή στην ίδια σελίδα (χωρίς CORS μπλοκάρισμα) -->
+      <form
+        id="svzPostBridgeForm"
+        method="POST"
+        action="https://formsubmit.co/info.svzone%40gmail.com"
+        target="svzSubmitFrame"
+        style="display:none;"
+      >
+        <input type="hidden" name="_subject" id="svzBridgeSubject" value="" />
+        <input type="hidden" name="_captcha" value="false" />
+        <input type="hidden" name="_template" value="table" />
+        <input type="hidden" name="Callsign" id="svzBridgeCallsign" value="" />
+        <input type="hidden" name="Band" id="svzBridgeBand" value="" />
+        <input type="hidden" name="Mode" id="svzBridgeMode" value="" />
+        <input type="hidden" name="Frequency_RX" id="svzBridgeRx" value="" />
+        <input type="hidden" name="Shift" id="svzBridgeShift" value="" />
+        <input type="hidden" name="Tone" id="svzBridgeTone" value="" />
+        <input type="hidden" name="Status" id="svzBridgeStatus" value="" />
+        <input type="hidden" name="Location" id="svzBridgeLocation" value="" />
+        <input type="hidden" name="Coords" id="svzBridgeCoords" value="" />
+        <input type="hidden" name="Keeper" id="svzBridgeKeeper" value="" />
+        <input type="hidden" name="Reporter" id="svzBridgeReporter" value="" />
+        <input type="hidden" name="Filename" id="svzBridgeFilename" value="" />
+        <textarea name="JSON_Payload" id="svzBridgeJson"></textarea>
+        <textarea name="Notes" id="svzBridgeNotes"></textarea>
+      </form>
+      <iframe name="svzSubmitFrame" id="svzSubmitFrame" title="Υποβολή φόρμας" style="display:none;"></iframe>
+
+      <form id="svzRepForm" autocomplete="off">
+        <div class="svz-grid">
+          <div class="svz-field">
+            <label class="svz-label" for="svzReportType">Τύπος Αναφοράς *</label>
+            <select class="svz-select" id="svzReportType" required>
+              <option value="NEW">Νέος Επαναλήπτης / Link</option>
+              <option value="UPDATE">Διόρθωση Στοιχείων</option>
+              <option value="STATUS">Αλλαγή Κατάστασης (ON/OFF/QRT)</option>
+            </select>
+          </div>
+
+          <div class="svz-field">
+            <label class="svz-label" for="svzCallsign">Διακριτικό (Callsign) *</label>
+            <input class="svz-input" id="svzCallsign" type="text" placeholder="π.χ. SV1A" required />
+          </div>
+
+          <div class="svz-field">
+            <label class="svz-label" for="svzBand">Μπάντα *</label>
+            <select class="svz-select" id="svzBand" required>
+              <option value="VHF (2m)">VHF (2m)</option>
+              <option value="UHF (70cm)">UHF (70cm)</option>
+              <option value="6m / 10m">6m / 10m</option>
+              <option value="SHF">SHF</option>
+            </select>
+          </div>
+
+          <div class="svz-field">
+            <label class="svz-label" for="svzMode">Διαμόρφωση (Mode) *</label>
+            <select class="svz-select" id="svzMode" required>
+              <option value="FM Analog">FM Analog</option>
+              <option value="DMR">DMR</option>
+              <option value="Simplex Link">Simplex Link (EchoLink / SVXLink)</option>
+              <option value="C4FM / Fusion">C4FM / Fusion</option>
+              <option value="D-STAR">D-STAR</option>
+            </select>
+          </div>
+
+          <div class="svz-field">
+            <label class="svz-label" for="svzRxFreq">Συχνότητα Εκπομπής RX (MHz) *</label>
+            <input class="svz-input" id="svzRxFreq" type="text" placeholder="π.χ. 145.650" required />
+          </div>
+
+          <div class="svz-field">
+            <label class="svz-label" for="svzShift">Shift / Offset (MHz)</label>
+            <input class="svz-input" id="svzShift" type="text" placeholder="π.χ. -0.600 ή -7.600 ή 0" />
+          </div>
+
+          <div class="svz-field">
+            <label class="svz-label" for="svzTone">Υπότονος CTCSS / CC / TG</label>
+            <input class="svz-input" id="svzTone" type="text" placeholder="π.χ. 88.5 Hz ή CC1 TG202" />
+          </div>
+
+          <div class="svz-field">
+            <label class="svz-label" for="svzStatus">Κατάσταση Λειτουργίας</label>
+            <select class="svz-select" id="svzStatus">
+              <option value="ACTIVE">Ενεργός (QRV)</option>
+              <option value="INACTIVE">Εκτός Λειτουργίας (QRT)</option>
+              <option value="TESTING">Δοκιμαστική Λειτουργία</option>
+            </select>
+          </div>
+
+          <div class="svz-field">
+            <label class="svz-label" for="svzLocation">Περιοχή / Βουνό / Θέση *</label>
+            <input class="svz-input" id="svzLocation" type="text" placeholder="π.χ. Υμηττός, Αττική" required />
+          </div>
+
+          <div class="svz-field">
+            <label class="svz-label" for="svzCoords">Grid Locator ή Συντεταγμένες</label>
+            <input class="svz-input" id="svzCoords" type="text" placeholder="π.χ. KM17vw ή 37.96, 23.81" />
+          </div>
+
+          <div class="svz-field">
+            <label class="svz-label" for="svzKeeper">Διαχειριστής / Σύλλογος</label>
+            <input class="svz-input" id="svzKeeper" type="text" placeholder="π.χ. ΕΕΡ / Σύλλογος" />
+          </div>
+
+          <div class="svz-field">
+            <label class="svz-label" for="svzReporter">Το δικό σας Callsign *</label>
+            <input class="svz-input" id="svzReporter" type="text" placeholder="π.χ. SV1..." required />
+          </div>
+
+          <div class="svz-field svz-full">
+            <label class="svz-label" for="svzNotes">Παρατηρήσεις / Επιπλέον πληροφορίες</label>
+            <textarea class="svz-textarea" id="svzNotes" placeholder="Τυχόν αλλαγές τόνων, ισχύος, κάλυψης, EchoLink node κ.λπ."></textarea>
+          </div>
+        </div>
+
+        <div class="svz-actions">
+          <button class="svz-btn svz-btn-primary" id="svzSubmitBtn" type="submit">
+            🚀 Αποστολή Αναφοράς στο SvZone.eu
+          </button>
+        </div>
+      </form>
+
+      <div class="svz-status" id="svzStatusBox" aria-live="polite">
+        <h3 id="svzStatusTitle">Η αναφορά στάλθηκε στο email του SvZone.eu!</h3>
+        <p id="svzStatusMsg"></p>
+        <div class="svz-actions">
+          <button class="svz-btn svz-btn-secondary" id="svzDownloadBtn" type="button">
+            💾 Λήψη Αντιγράφου (.json)
+          </button>
+          <button class="svz-btn svz-btn-secondary" id="svzResetBtn" type="button">
+            + Νέα Αναφορά
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const TARGET_EMAIL = "info.svzone@gmail.com";
+
+      let lastPayload = null;
+      let lastFilename = "";
+
+      function downloadJsonFile(filename, dataObj) {
+        const jsonStr = JSON.stringify(dataObj, null, 2);
+        const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1500);
+      }
+
+      const form = document.getElementById("svzRepForm");
+      const bridgeForm = document.getElementById("svzPostBridgeForm");
+      if (!form || !bridgeForm) return;
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const submitBtn = document.getElementById("svzSubmitBtn");
+        const statusBox = document.getElementById("svzStatusBox");
+        const statusTitle = document.getElementById("svzStatusTitle");
+        const statusMsg = document.getElementById("svzStatusMsg");
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Αποστολή αναφοράς...";
+
+        const callsign = document.getElementById("svzCallsign").value.trim().toUpperCase();
+        const reporter = document.getElementById("svzReporter").value.trim().toUpperCase();
+        const now = new Date();
+        const stamp = now.toISOString().replace(/[:.]/g, "-").slice(0, 19);
+
+        lastPayload = {
+          source: "SvZone.eu Repeater Report",
+          origin: window.location.origin,
+          submittedAt: now.toISOString(),
+          reportType: document.getElementById("svzReportType").value,
+          callsign: callsign,
+          band: document.getElementById("svzBand").value,
+          mode: document.getElementById("svzMode").value,
+          rxFreq: document.getElementById("svzRxFreq").value.trim(),
+          shift: document.getElementById("svzShift").value.trim(),
+          tone: document.getElementById("svzTone").value.trim(),
+          status: document.getElementById("svzStatus").value,
+          location: document.getElementById("svzLocation").value.trim(),
+          coords: document.getElementById("svzCoords").value.trim(),
+          keeper: document.getElementById("svzKeeper").value.trim(),
+          reporter: reporter,
+          notes: document.getElementById("svzNotes").value.trim()
+        };
+
+        lastFilename = "svzone-report-" + (callsign || "REP") + "-" + stamp + ".json";
+        const jsonString = JSON.stringify(lastPayload, null, 2);
+
+        document.getElementById("svzBridgeSubject").value =
+          "[SvZone Repeater Report] " +
+          lastPayload.reportType +
+          " - " +
+          callsign +
+          " (" +
+          lastPayload.rxFreq +
+          " MHz) από " +
+          reporter;
+        document.getElementById("svzBridgeCallsign").value = callsign;
+        document.getElementById("svzBridgeBand").value = lastPayload.band;
+        document.getElementById("svzBridgeMode").value = lastPayload.mode;
+        document.getElementById("svzBridgeRx").value = lastPayload.rxFreq;
+        document.getElementById("svzBridgeShift").value = lastPayload.shift;
+        document.getElementById("svzBridgeTone").value = lastPayload.tone;
+        document.getElementById("svzBridgeStatus").value = lastPayload.status;
+        document.getElementById("svzBridgeLocation").value = lastPayload.location;
+        document.getElementById("svzBridgeCoords").value = lastPayload.coords;
+        document.getElementById("svzBridgeKeeper").value = lastPayload.keeper;
+        document.getElementById("svzBridgeReporter").value = reporter;
+        document.getElementById("svzBridgeFilename").value = lastFilename;
+        document.getElementById("svzBridgeJson").value = jsonString;
+        document.getElementById("svzBridgeNotes").value = lastPayload.notes;
+
+        try {
+          bridgeForm.submit();
+
+          statusBox.classList.remove("svz-error");
+          statusTitle.textContent = "Η αναφορά στάλθηκε προς επεξεργασία στο email του SvZone.eu!";
+          statusMsg.innerHTML =
+            "Ευχαριστούμε ... 73 <strong>" +
+            reporter +
+            "</strong>! Η αναφορά (μαζί με τα δεδομένα JSON για το αρχείο <strong>" +
+            lastFilename +
+            "</strong>) υποβλήθηκε στο <strong>" +
+            TARGET_EMAIL +
+            "</strong>. Αν θέλετε τοπικό αντίγραφο, πατήστε <em>Λήψη Αντιγράφου (.json)</em>.";
+          statusBox.style.display = "block";
+          form.reset();
+        } catch (err) {
+          statusBox.classList.add("svz-error");
+          statusTitle.textContent = "Δεν ολοκληρώθηκε η αποστολή";
+          statusMsg.innerHTML =
+            "Κατέβηκε αυτόματα το αρχείο <strong>" +
+            lastFilename +
+            "</strong> ώστε να μην χαθεί η αναφορά σας. Στείλτε το στο <strong>" +
+            TARGET_EMAIL +
+            "</strong>.";
+          statusBox.style.display = "block";
+          downloadJsonFile(lastFilename, lastPayload);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "🚀 Αποστολή Αναφοράς στο SvZone.eu";
+        }
+      });
+
+      document.getElementById("svzDownloadBtn").addEventListener("click", function () {
+        if (lastPayload) {
+          downloadJsonFile(lastFilename, lastPayload);
+        }
+      });
+
+      document.getElementById("svzResetBtn").addEventListener("click", function () {
+        form.reset();
+        document.getElementById("svzStatusBox").style.display = "none";
+      });
+    })();
+  </script>
+</body>
+</html>
